@@ -8,7 +8,7 @@
 
 ## O problema que resolve
 
-Times de vendas B2B perdem horas lendo e-mails, transcrições de reuniões e tickets de CRM para descobrir quem está pronto para comprar. O signal-pipeline ingere esses dados desestruturados, processa com uma arquitetura RAG multi-agente e entrega temperatura do lead + pitch de fechamento em segundos.
+Times de vendas B2B perdem horas lendo e-mails, transcrições de reuniões e tickets de CRM para descobrir quem está pronto para comprar. O signal-pipeline ingere esses dados desestruturados, processa com dois agentes de LLM em sequência (classificação de intenção e geração de pitch), guarda o embedding de cada interação no pgvector e entrega temperatura do lead + pitch de fechamento em segundos.
 
 ## Arquitetura
 ```
@@ -31,7 +31,7 @@ CRM / Webhook
 │  LangChain · OpenAI · pika   │
 │  ┌──────────────────────┐   │
 │  │ ETL: clean + chunk   │   │
-│  │ Embeddings (ada-002) │   │
+│  │ Embeddings (3-small) │   │
 │  │ Agente 1: classifier │   │
 │  │ Agente 2: pitcher    │   │
 │  └──────────────────────┘   │
@@ -55,7 +55,7 @@ CRM / Webhook
 | API / Ingestão | Node.js + TypeScript + Express | I/O não-bloqueante para alta concorrência no webhook |
 | Mensageria | RabbitMQ | Desacopla ingestão do processamento; garante durabilidade das mensagens |
 | ETL + IA | Python + LangChain + OpenAI | Ecossistema maduro para data science e orquestração de agentes |
-| Banco vetorial | PostgreSQL + pgvector | SQL familiar + busca semântica sem infra adicional |
+| Banco vetorial | PostgreSQL + pgvector | SQL familiar + embeddings indexados (ivfflat, cosseno) sem infra adicional — base pronta para a busca semântica planejada |
 | Dashboard | Next.js + TailwindCSS | SSR nativo + produtividade de estilo |
 | Infra | Docker Compose | Ambiente reproduzível com um único comando |
 
